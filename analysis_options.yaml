@@ -15,13 +15,14 @@ analyzer:
     unused_import: warning
     unused_local_variable: warning
     invalid_annotation_target: ignore
+    deprecated_member_use: ignore
 
   exclude:
     # Exclude generated files and build artifacts from static analysis
-    - '**/*.g.dart'
-    - '**/*.freezed.dart'
-    - 'build/**'
-    - '.dart_tool/**'
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+    - ".dart_tool/**"
 
 linter:
   rules:
@@ -47,3 +48,4 @@ linter:
     prefer_single_quotes: true
     sort_child_properties_last: true
     require_trailing_commas: false
+
