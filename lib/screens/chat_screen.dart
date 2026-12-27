@@ -1,113 +1,74 @@
 import 'package:flutter/material.dart';
-import '../theme/liquid_glass_theme.dart';
-import '../widgets/badmosh_mascot.dart';
-
-class ChatMessageItem {
-  final String sender;
-  final String text;
-  final String time;
-  final bool isMe;
-
-  const ChatMessageItem({
-    required this.sender,
-    required this.text,
-    required this.time,
-    required this.isMe,
-  });
-}
+import '../widgets/liquid_glass_card.dart';
 
 class ChatScreen extends StatefulWidget {
-  final String handle;
-
-  const ChatScreen({
-    super.key,
-    this.handle = 'satyam_pulse_01',
-  });
+  const ChatScreen({super.key});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final TextEditingController _controller = TextEditingController();
-  final List<ChatMessageItem> _messages = const [
-    ChatMessageItem(
-      sender: 'BADMOSH',
-      text: 'Liquid Glass shell live hai. QR pair karke 1-to-1 ping bhejo.',
-      time: '07:40',
-      isMe: false,
-    ),
-    ChatMessageItem(
-      sender: 'satyam_pulse_01',
-      text: 'Aaj ka UI batch clean chal raha hai.',
-      time: '07:42',
-      isMe: true,
-    ),
+  final TextEditingController _messageController = TextEditingController();
+
+  final List> _threads = [
+    {
+      'name': 'Aarav',
+      'handle': '@aarav_run',
+      'lastMessage': 'Kal subah 5K ke liye ready?',
+      'time': '2m',
+    },
+    {
+      'name': 'Pulse Crew',
+      'handle': 'Group',
+      'lastMessage': 'BADMOSH story share ki hai',
+      'time': '18m',
+    },
   ];
 
-  List<ChatMessageItem> _liveMessages = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _liveMessages = List<ChatMessageItem>.from(_messages);
-  }
+  final List<String> _messages = [
+    'Hey! Ready for today\'s session?',
+    'Yes, Liquid Glass UI looks super clean.',
+  ];
 
   @override
   void dispose() {
-    _controller.dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
   void _sendMessage() {
-    final text = _controller.text.trim();
+    final text = _messageController.text.trim();
     if (text.isEmpty) return;
     setState(() {
-      _liveMessages.add(
-        ChatMessageItem(
-          sender: widget.handle,
-          text: text,
-          time: 'Now',
-          isMe: true,
-        ),
-      );
-      _controller.clear();
+      _messages.add(text);
+      _messageController.clear();
     });
   }
 
-  void _openQrSheet() {
+  void _showQrSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: LiquidGlassSurface(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.qr_code_2_rounded, size: 96),
-                const SizedBox(height: 10),
-                Text(
-                  'Pair with @${widget.handle}',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Scan this QR inside PULSE SKY 2.0 to lock 1-to-1 chat.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text('Done'),
-                ),
-              ],
-            ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.qr_code_2_rounded, size: 84),
+              const SizedBox(height: 10),
+              const Text(
+                'satyam_pulse_01',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              const Text('Scan to connect on PULSE SKY 2.0'),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Close'),
+              ),
+            ],
           ),
         );
       },
@@ -116,100 +77,145 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-          child: BadmoshMascotCard(
-            mood: BadmoshMood.chatting,
-            statusNote: 'Connected as @${widget.handle}',
-            onTap: _openQrSheet,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Text(
-                '1-to-1 Threads',
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Chat',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      Text(
+                        '1-to-1 • Groups • QR Pairing',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                  LiquidCapsuleChip(
+                    label: 'My QR',
+                    icon: Icons.qr_code_2_rounded,
+                    selected: true,
+                    onTap: _showQrSheet,
+                  ),
+                ],
               ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: _openQrSheet,
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                label: const Text('QR Pair'),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            itemCount: _liveMessages.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final item = _liveMessages[index];
-              return Align(
-                alignment:
-                    item.isMe ? Alignment.centerRight : Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  child: LiquidGlassSurface(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: item.isMe
-                          ? CrossAxisAlignment.end
-                          : CrossAxisAlignment.start,
+            ),
+            SizedBox(
+              height: 82,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _threads.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final thread = _threads[index];
+                  return LiquidGlassCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    borderRadius: 20,
+                    onTap: () {},
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '${item.sender} · ${item.time}',
-                          style: textTheme.labelSmall,
+                        CircleAvatar(
+                          radius: 18,
+                          child: Text(thread['name']![0]),
                         ),
-                        const SizedBox(height: 4),
-                        Text(item.text, style: textTheme.bodyMedium),
+                        const SizedBox(width: 10),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              thread['name']!,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              thread['handle']!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
-          child: LiquidGlassSurface(
-            radius: LiquidGlassTokens.capsuleRadius,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _sendMessage(),
-                    decoration: const InputDecoration(
-                      hintText: 'Message in PULSE SKY...',
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: _sendMessage,
-                  icon: const Icon(Icons.send_rounded),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                itemCount: _messages.length,
+                itemBuilder: (context, index) {
+                  final isMe = index.isOdd;
+                  return Align(
+                    alignment:
+                        isMe ? Alignment.centerRight : Alignment.centerLeft,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isMe
+                            ? scheme.primary.withValues(alpha: 0.22)
+                            : scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(_messages[index]),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
+              child: LiquidGlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                borderRadius: 28,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _messageController,
+                        decoration: const InputDecoration(
+                          hintText: 'Message...',
+                          border: InputBorder.none,
+                        ),
+                        onSubmitted: (_) => _sendMessage(),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _sendMessage,
+                      icon: Icon(Icons.send_rounded, color: scheme.primary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
