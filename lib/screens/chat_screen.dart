@@ -11,22 +11,18 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
 
-  final List> _threads = [
-    {
+  static const List> _threads = >[
+    <String, String>{
       'name': 'Aarav',
       'handle': '@aarav_run',
-      'lastMessage': 'Kal subah 5K ke liye ready?',
-      'time': '2m',
     },
-    {
+    <String, String>{
       'name': 'Pulse Crew',
       'handle': 'Group',
-      'lastMessage': 'BADMOSH story share ki hai',
-      'time': '18m',
     },
   ];
 
-  final List<String> _messages = [
+  final List<String> _messages = <String>[
     'Hey! Ready for today\'s session?',
     'Yes, Liquid Glass UI looks super clean.',
   ];
@@ -49,9 +45,10 @@ class _ChatScreenState extends State<ChatScreen> {
   void _showQrSheet() {
     showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -86,7 +83,7 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -97,6 +94,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         'Chat',
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
                             ),
                       ),
                       Text(
@@ -117,15 +115,16 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
             SizedBox(
-              height: 82,
+              height: 76,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: _threads.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                separatorBuilder: (context, index) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final thread = _threads[index];
                   return LiquidGlassCard(
+                    useBlur: false,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     borderRadius: 20,
                     onTap: () {},
@@ -134,7 +133,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       children: [
                         CircleAvatar(
                           radius: 18,
-                          child: Text(thread['name']![0]),
+                          child: Text((thread['name'] ?? 'U')[0]),
                         ),
                         const SizedBox(width: 10),
                         Column(
@@ -142,11 +141,11 @@ class _ChatScreenState extends State<ChatScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              thread['name']!,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              thread['name'] ?? '',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              thread['handle']!,
+                              thread['handle'] ?? '',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: scheme.onSurfaceVariant,
@@ -171,6 +170,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment:
                         isMe ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
+                      constraints: const BoxConstraints(maxWidth: 300),
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -178,8 +178,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isMe
-                            ? scheme.primary.withValues(alpha: 0.22)
-                            : scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+                            ? scheme.primary.withValues(alpha: 0.20)
+                            : scheme.surfaceContainerHighest.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Text(_messages[index]),
@@ -189,9 +189,10 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
               child: LiquidGlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                useBlur: false,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 borderRadius: 28,
                 child: Row(
                   children: [
@@ -219,3 +220,4 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 }
+
