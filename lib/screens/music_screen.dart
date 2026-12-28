@@ -9,18 +9,18 @@ class MusicScreen extends StatefulWidget {
 }
 
 class _MusicScreenState extends State<MusicScreen> {
-  final List> _tracks = const [
-    {
+  static const List> _tracks = >[
+    <String, String>{
       'title': 'Pulse Horizon',
       'artist': 'PULSE SKY Deck',
       'duration': '3:14',
     },
-    {
+    <String, String>{
       'title': 'Midnight Stride',
       'artist': 'BADMOSH Mix',
       'duration': '2:52',
     },
-    {
+    <String, String>{
       'title': 'Glassline Echo',
       'artist': 'satyam_pulse_01',
       'duration': '3:41',
@@ -30,9 +30,7 @@ class _MusicScreenState extends State<MusicScreen> {
   int _currentIndex = 0;
   bool _isPlaying = false;
 
-  void _togglePlay() {
-    setState(() => _isPlaying = !_isPlaying);
-  }
+  void _togglePlay() => setState(() => _isPlaying = !_isPlaying);
 
   void _prevTrack() {
     setState(() {
@@ -58,15 +56,16 @@ class _MusicScreenState extends State<MusicScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
           children: [
             Text(
               'Music Deck',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
                   ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               _isPlaying ? 'Playing now' : 'Paused • Ready to queue',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -75,6 +74,7 @@ class _MusicScreenState extends State<MusicScreen> {
             ),
             const SizedBox(height: 16),
             LiquidGlassCard(
+              borderRadius: 26,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -85,7 +85,7 @@ class _MusicScreenState extends State<MusicScreen> {
                         height: 58,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
-                          color: scheme.primary.withValues(alpha: 0.16),
+                          color: scheme.primary.withValues(alpha: 0.14),
                         ),
                         child: Icon(
                           Icons.music_note_rounded,
@@ -99,17 +99,20 @@ class _MusicScreenState extends State<MusicScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              current['title']!,
+                              current['title'] ?? '',
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             Text(
-                              '${current['artist']!} • ${current['duration']!}',
+                              '${current['artist'] ?? ''} • ${current['duration'] ?? ''}',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: scheme.onSurfaceVariant,
+                                fontFeatures: const <FontFeature>[
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -117,7 +120,7 @@ class _MusicScreenState extends State<MusicScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -132,11 +135,14 @@ class _MusicScreenState extends State<MusicScreen> {
                           shape: const CircleBorder(),
                           padding: const EdgeInsets.all(14),
                         ),
-                        icon: Icon(
-                          _isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          size: 30,
+                        child: Transform.translate(
+                          offset: Offset(_isPlaying ? 0 : 1.5, 0),
+                          child: Icon(
+                            _isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 30,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -149,20 +155,22 @@ class _MusicScreenState extends State<MusicScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
               'Queue',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
             ),
             const SizedBox(height: 10),
-            ...List.generate(_tracks.length, (index) {
+            ...List<Widget>.generate(_tracks.length, (index) {
               final track = _tracks[index];
               final selected = index == _currentIndex;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: LiquidGlassCard(
+                  useBlur: false,
+                  borderRadius: 20,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   onTap: () => setState(() {
                     _currentIndex = index;
@@ -182,7 +190,7 @@ class _MusicScreenState extends State<MusicScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              track['title']!,
+                              track['title'] ?? '',
                               style: TextStyle(
                                 fontWeight:
                                     selected ? FontWeight.w700 : FontWeight.w500,
@@ -190,7 +198,7 @@ class _MusicScreenState extends State<MusicScreen> {
                               ),
                             ),
                             Text(
-                              track['artist']!,
+                              track['artist'] ?? '',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,
@@ -200,10 +208,13 @@ class _MusicScreenState extends State<MusicScreen> {
                         ),
                       ),
                       Text(
-                        track['duration']!,
+                        track['duration'] ?? '',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                       ),
                     ],
@@ -217,3 +228,4 @@ class _MusicScreenState extends State<MusicScreen> {
     );
   }
 }
+
