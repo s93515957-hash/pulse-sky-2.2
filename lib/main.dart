@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'screens/chat_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/music_screen.dart';
+import 'screens/run_screen.dart';
 import 'theme/liquid_glass_theme.dart';
 
 void main() {
@@ -98,22 +102,10 @@ class _PulseSkyShellState extends State<PulseSkyShell> {
                 child: IndexedStack(
                   index: _currentIndex,
                   children: const [
-                    _TabPlaceholder(
-                      label: 'Home Hub',
-                      subtitle: 'ONE WORLD. EVERY CONNECTION. — BADMOSH ready',
-                    ),
-                    _TabPlaceholder(
-                      label: 'Run & Stories',
-                      subtitle: 'GPS tracking, workouts & run stories contract',
-                    ),
-                    _TabPlaceholder(
-                      label: 'Chat & QR',
-                      subtitle: '1-to-1 messages & satyam_pulse_01 pairing',
-                    ),
-                    _TabPlaceholder(
-                      label: 'Music Deck',
-                      subtitle: 'Chat-linked tracks & playback queue',
-                    ),
+                    HomeScreen(),
+                    RunScreen(),
+                    ChatScreen(),
+                    MusicScreen(),
                   ],
                 ),
               ),
@@ -238,43 +230,6 @@ class _FloatingCapsuleNav extends StatelessWidget {
               ),
             );
           }),
-        ),
-      ),
-    );
-  }
-}
-
-class _TabPlaceholder extends StatelessWidget {
-  final String label;
-  final String subtitle;
-
-  const _TabPlaceholder({
-    required this.label,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 108),
-        child: LiquidGlassSurface(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
         ),
       ),
     );
