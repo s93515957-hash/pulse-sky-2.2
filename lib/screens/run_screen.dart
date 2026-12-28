@@ -1,29 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/liquid_glass_theme.dart';
-import '../widgets/badmosh_mascot.dart';
-
-enum ActivityMode {
-  run('Run'),
-  walk('Walk'),
-  cycle('Cycle'),
-  hike('Hike'),
-  gym('Gym');
-
-  final String label;
-  const ActivityMode(this.label);
-}
-
-class RunStoryItem {
-  final String runner;
-  final String summary;
-  final String distance;
-
-  const RunStoryItem({
-    required this.runner,
-    required this.summary,
-    required this.distance,
-  });
-}
+import '../widgets/liquid_glass_card.dart';
 
 class RunScreen extends StatefulWidget {
   const RunScreen({super.key});
@@ -33,149 +9,162 @@ class RunScreen extends StatefulWidget {
 }
 
 class _RunScreenState extends State<RunScreen> {
-  ActivityMode _selectedMode = ActivityMode.run;
-  bool _isTracking = false;
-  int _elapsedSeconds = 0;
-
-  static const List<RunStoryItem> _stories = [
-    RunStoryItem(
-      runner: 'satyam_pulse_01',
-      summary: 'Morning loop · Liquid Glass pace check',
-      distance: '3.4 km',
-    ),
-    RunStoryItem(
-      runner: 'BADMOSH Crew',
-      summary: 'Evening cooldown + QR story share',
-      distance: '2.1 km',
-    ),
+  static const List<String> _activities = <String>[
+    'Running',
+    'Walking',
+    'Cycling',
+    'Hiking',
+    'Gym',
   ];
 
-  void _toggleTracking() {
-    setState(() {
-      _isTracking = !_isTracking;
-      if (_isTracking) {
-        _elapsedSeconds += 45;
-      }
-    });
-  }
+  static const List> _stories = >[
+    <String, String>{
+      'title': 'Morning 5K Loop',
+      'meta': 'satyam_pulse_01 • 28:14',
+    },
+    <String, String>{
+      'title': 'Evening Cool-Down Walk',
+      'meta': 'BADMOSH Crew • 19:05',
+    },
+  ];
 
-  String get _formattedDuration {
-    final mins = (_elapsedSeconds ~/ 60).toString().padLeft(2, '0');
-    final secs = (_elapsedSeconds % 60).toString().padLeft(2, '0');
-    return '$mins:$secs';
-  }
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final activeMode = _activities[_selectedIndex];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-      children: [
-        BadmoshMascotCard(
-          mood: _isTracking ? BadmoshMood.running : BadmoshMood.idle,
-          statusNote: _isTracking
-              ? '${_selectedMode.label} active · $_formattedDuration'
-              : 'Select workout mode & tap Start',
-        ),
-        const SizedBox(height: 12),
-        LiquidGlassSurface(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Workout Mode',
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: ActivityMode.values.map((mode) {
-                  final selected = mode == _selectedMode;
-                  return ChoiceChip(
-                    label: Text(mode.label),
-                    selected: selected,
-                    onSelected: (_) => setState(() => _selectedMode = mode),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
+          children: [
+            Text(
+              'Run & Stories',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                  ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Active focus: $activeMode',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 14),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List<Widget>.generate(_activities.length, (index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: LiquidCapsuleChip(
+                      label: _activities[index],
+                      selected: _selectedIndex == index,
+                      onTap: () => setState(() => _selectedIndex = index),
+                    ),
                   );
-                }).toList(),
+                }),
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _isTracking ? 'Session Live' : 'Ready to Log',
-                          style: textTheme.labelMedium,
-                        ),
-                        Text(
-                          '${_selectedMode.label} · $_formattedDuration',
-                          style: textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: _toggleTracking,
-                    icon: Icon(
-                      _isTracking
-                          ? Icons.stop_rounded
-                          : Icons.play_arrow_rounded,
-                    ),
-                    label: Text(_isTracking ? 'Stop' : 'Start'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'Run Stories',
-          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        ..._stories.map(
-          (story) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: LiquidGlassSurface(
+            ),
+            const SizedBox(height: 18),
+            LiquidGlassCard(
+              borderRadius: 24,
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome_rounded),
-                  const SizedBox(width: 12),
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: scheme.primary.withValues(alpha: 0.14),
+                    ),
+                    child: Icon(
+                      Icons.bolt_rounded,
+                      color: scheme.primary,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          story.runner,
-                          style: textTheme.titleSmall?.copyWith(
+                          '$activeMode Session Ready',
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
+                            fontSize: 16,
                           ),
                         ),
-                        Text(story.summary, style: textTheme.bodySmall),
+                        const SizedBox(height: 2),
+                        Text(
+                          'GPS deferred • Share recap in Chat',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ],
-                    ),
-                  ),
-                  Text(
-                    story.distance,
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 20),
+            Text(
+              'Run Stories',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 10),
+            ..._stories.map(
+              (story) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: LiquidGlassCard(
+                  useBlur: false,
+                  borderRadius: 20,
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Icon(Icons.auto_stories_rounded, color: scheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              story['title'] ?? '',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              story['meta'] ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: scheme.onSurfaceVariant,
+                                fontFeatures: const <FontFeature>[
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
+
