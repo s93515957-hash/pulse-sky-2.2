@@ -7,19 +7,45 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: pulse-sky-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: .
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Cache Pub & Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-pulse-sky-gradle-v3-${{ hashFiles('**/pubspec.lock', '**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-pulse-sky-gradle-v3-
+            ${{ runner.os }}-pulse-sky-gradle-
 
       - name: Flutter Version
         run: flutter --version
@@ -30,14 +56,22 @@ jobs:
       - name: Analyze Code
         run: flutter analyze
 
-      - name: Generate Android Folder
-        run: flutter create . --platforms=android
+      - name: Ensure Android Project
+        run: |
+          if [ ! -f "android/settings.gradle.kts" ] && [ ! -f "android/settings.gradle" ]; then
+            flutter create . --platforms=android
+          fi
 
       - name: Build APK
-        run: flutter build apk --release
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8"
+        run: flutter build apk --release --no-daemon --stacktrace
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: PulseSky-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
