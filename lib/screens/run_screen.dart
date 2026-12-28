@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/liquid_glass_card.dart';
+import 'live_run_screen.dart';
 
 class RunScreen extends StatefulWidget {
   const RunScreen({super.key});
@@ -17,23 +18,30 @@ class _RunScreenState extends State<RunScreen> {
     'Gym',
   ];
 
-  static const List> _stories = >[
-    <String, String>{
-      'title': 'Morning 5K Loop',
-      'meta': 'satyam_pulse_01 • 28:14',
-    },
-    <String, String>{
-      'title': 'Evening Cool-Down Walk',
-      'meta': 'BADMOSH Crew • 19:05',
-    },
-  ];
-
   int _selectedIndex = 0;
+  double _dailyTargetKm = 5.0;
+  double _completedTodayKm = 3.2;
+
+  Future<void> _openLiveRun() async {
+    final result = await Navigator.of(context).push<RunSessionResult>(
+      MaterialPageRoute<RunSessionResult>(
+        builder: (_) => LiveRunScreen(
+          activityType: _activities[_selectedIndex],
+          targetKm: _dailyTargetKm,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _completedTodayKm += result.distanceKm;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final activeMode = _activities[_selectedIndex];
+    final progress = (_completedTodayKm / _dailyTargetKm).clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -43,7 +51,7 @@ class _RunScreenState extends State<RunScreen> {
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
           children: [
             Text(
-              'Run & Stories',
+              'Run Hub',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
@@ -51,7 +59,7 @@ class _RunScreenState extends State<RunScreen> {
             ),
             const SizedBox(height: 2),
             Text(
-              'Active focus: $activeMode',
+              'Daily summary & live session launcher',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -74,91 +82,69 @@ class _RunScreenState extends State<RunScreen> {
             ),
             const SizedBox(height: 18),
             LiquidGlassCard(
-              borderRadius: 24,
-              child: Row(
+              borderRadius: 26,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: scheme.primary.withValues(alpha: 0.14),
-                    ),
-                    child: Icon(
-                      Icons.bolt_rounded,
-                      color: scheme.primary,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$activeMode Session Ready',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'GPS deferred • Share recap in Chat',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Run Stories',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: 10),
-            ..._stories.map(
-              (story) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: LiquidGlassCard(
-                  useBlur: false,
-                  borderRadius: 20,
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(Icons.auto_stories_rounded, color: scheme.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              story['title'] ?? '',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                      Text(
+                        'Today Summary',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
                             ),
-                            Text(
-                              story['meta'] ?? '',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: scheme.onSurfaceVariant,
-                                fontFeatures: const <FontFeature>[
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
+                      ),
+                      Text(
+                        '${_completedTodayKm.toStringAsFixed(1)} / ${_dailyTargetKm.toStringAsFixed(1)} km',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: scheme.primary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 10,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Target: ${_dailyTargetKm.toStringAsFixed(1)} km',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _dailyTargetKm =
+                                _dailyTargetKm >= 10.0 ? 3.0 : _dailyTargetKm + 1.0;
+                          });
+                        },
+                        child: const Text('Adjust Target'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _openLiveRun,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text('Start Live $activeMode'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
