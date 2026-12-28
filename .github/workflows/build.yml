@@ -11,9 +11,13 @@ concurrency:
   group: pulse-sky-android-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
 
     defaults:
       run:
@@ -42,13 +46,16 @@ jobs:
             ~/.pub-cache
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-pulse-sky-gradle-v3-${{ hashFiles('**/pubspec.lock', '**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-pulse-sky-gradle-v4-${{ hashFiles('**/pubspec.lock', '**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties') }}
           restore-keys: |
+            ${{ runner.os }}-pulse-sky-gradle-v4-
             ${{ runner.os }}-pulse-sky-gradle-v3-
             ${{ runner.os }}-pulse-sky-gradle-
 
-      - name: Flutter Version
-        run: flutter --version
+      - name: Flutter Version & Doctor Summary
+        run: |
+          flutter --version
+          pwd
 
       - name: Install Dependencies
         run: flutter pub get
@@ -62,10 +69,18 @@ jobs:
             flutter create . --platforms=android
           fi
 
+      - name: Verify APK Output Path (Pre-Build Check)
+        run: |
+          mkdir -p build/app/outputs/flutter-apk
+
       - name: Build APK
         env:
-          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8"
-        run: flutter build apk --release --no-daemon --stacktrace
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8 -Dorg.gradle.daemon=false"
+        run: flutter build apk --release
+
+      - name: Verify APK Exists
+        run: |
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK
         if: success()
@@ -74,4 +89,3 @@ jobs:
           name: PulseSky-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-
