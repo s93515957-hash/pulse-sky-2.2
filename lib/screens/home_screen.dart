@@ -18,13 +18,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<String> _modes = const [
+  static const List<String> _modes = <String>[
     'Running',
     'Walking',
     'Cycling',
     'Hiking',
     'Gym',
   ];
+
   int _selectedModeIndex = 0;
 
   @override
@@ -37,29 +38,34 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'PULSE SKY 2.0',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    Text(
-                      'ONE WORLD. EVERY CONNECTION.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            letterSpacing: 0.8,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'PULSE SKY 2.0',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'ONE WORLD. EVERY CONNECTION.',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              letterSpacing: 1.0,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 10),
                 LiquidCapsuleChip(
                   label: 'satyam_pulse_01',
                   icon: Icons.qr_code_2_rounded,
@@ -68,20 +74,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             LiquidGlassCard(
+              borderRadius: 26,
               child: Row(
                 children: [
                   Container(
-                    width: 68,
-                    height: 68,
+                    width: 64,
+                    height: 64,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      color: scheme.primary.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(18),
+                      color: scheme.primary.withValues(alpha: 0.14),
                     ),
                     child: Icon(
                       Icons.pets_rounded,
-                      size: 36,
+                      size: 34,
                       color: scheme.primary,
                     ),
                   ),
@@ -93,13 +100,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           'BADMOSH',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
                               ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Mode: $selectedMode • Ready for your next session.',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          '$selectedMode focus ready for today.',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
                         ),
                       ],
                     ),
@@ -107,18 +117,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Text(
               'Workout Modes',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
             ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: List.generate(_modes.length, (index) {
+              children: List<Widget>.generate(_modes.length, (index) {
                 return LiquidCapsuleChip(
                   label: _modes[index],
                   selected: _selectedModeIndex == index,
@@ -126,24 +136,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
                   child: LiquidGlassCard(
+                    useBlur: false,
+                    borderRadius: 22,
                     onTap: widget.onOpenRunTab,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.directions_run_rounded, color: scheme.primary),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         const Text(
                           'Run & Stories',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Track & share',
+                          'Activities & recap',
                           style: TextStyle(
                             fontSize: 12,
                             color: scheme.onSurfaceVariant,
@@ -156,15 +168,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: LiquidGlassCard(
+                    useBlur: false,
+                    borderRadius: 22,
                     onTap: widget.onOpenMusicTab,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.graphic_eq_rounded, color: scheme.primary),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         const Text(
                           'Music Deck',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         Text(
