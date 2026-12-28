@@ -13,8 +13,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   static const List> _threads = [
     {
-      'name': 'satyam',
-      'handle': '@satyam_run',
+      'name': 'Aarav',
+      'handle': '@aarav_run',
       'status': 'Tempo 4:45/km • Active today',
       'city': 'Itarsi',
     },
@@ -25,8 +25,8 @@ class _ChatScreenState extends State<ChatScreen> {
       'city': 'Bhopal / MP',
     },
     {
-      'name': 'bhai',
-      'handle': '@adi_pace',
+      'name': 'Meera',
+      'handle': '@meera_pace',
       'status': 'Recovery jog • Watch synced',
       'city': 'Indore',
     },
