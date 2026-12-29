@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         applicationId = "com.pulsesky.app"
-        minSdk = flutter.minSdkVersion
+        minSdk = Math.max(flutter.minSdkVersion as int, 21)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
@@ -54,7 +54,7 @@ android {
 
     packagingOptions {
         resources {
-            excludes += [
+            excludes.addAll([
                 "META-INF/DEPENDENCIES",
                 "META-INF/LICENSE",
                 "META-INF/LICENSE.txt",
@@ -63,7 +63,7 @@ android {
                 "META-INF/NOTICE.txt",
                 "META-INF/notice.txt",
                 "META-INF/ASL2.0"
-            ]
+            ])
         }
     }
 
